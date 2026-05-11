@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IPL Akinator — AI Guess the IPL Player</title>
+  <meta name="description" content="An AI-powered guessing game for IPL cricket players. Think of a player and let the AI guess who it is!">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Background layers -->
+  <div class="mesh-background">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="orb orb-4"></div>
+  </div>
+  <div class="glass-overlay"></div>
+  <div class="spotlight-overlay"></div>
+  <div id="particles"></div>
+  <div class="cinematic-overlay" id="cinematic-overlay"></div>
+  <div class="reveal-spotlight" id="reveal-spotlight"></div>
+
+  <!-- Live Data Indicator -->
+  <div class="live-data-container" id="live-data-container" style="display: none;">
+    <div class="live-pulse"></div>
+    <div class="live-text">
+      <span class="live-mode-label">LIVE DATA MODE</span>
+      <span class="live-data-info" id="live-data-info">Source: Cached | Updated: --</span>
+    </div>
+  </div>
+
+  <!-- Score Bar -->
+  <div class="score-bar" id="score-bar" style="display:none;">
+    <div class="score-item">
+      <span class="score-icon">🏆</span>
+      <span>Wins: <span class="score-val" id="wins">0</span></span>
+    </div>
+    <div class="score-item">
+      <span class="score-icon">🔥</span>
+      <span>Streak: <span class="score-val" id="streak">0</span></span>
+    </div>
+  </div>
+
+  <!-- ===== Welcome Screen ===== -->
+  <div id="welcome-screen" class="screen active">
+    <div class="logo-container">
+      <img src="mascot.png" alt="IPL Akinator Mascot" class="mascot-image" />
+      <h1>IPL <span class="gradient-text">Akinator</span></h1>
+      <p class="subtitle">Think of any IPL player… I'll read your mind! 🧠</p>
+    </div>
+    <button id="start-btn" class="btn-primary">
+      <span>Challenge Me 🏏</span>
+      <div class="btn-glow"></div>
+    </button>
+    <p class="player-count">I know <span id="total-players">0</span> IPL stars!</p>
+  </div>
+
+  <!-- ===== Question Screen ===== -->
+  <div id="question-screen" class="screen">
+    <div class="question-header">
+      <div class="progress-bar">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+      <div class="question-meta">
+        <span id="question-number" class="question-number">Question 1</span>
+        <span id="remaining-count" class="remaining-count"></span>
+      </div>
+      <!-- AI Confidence Meter -->
+      <div class="confidence-section">
+        <span class="confidence-label">AI Confidence</span>
+        <div class="confidence-bar">
+          <div id="confidence-fill" class="confidence-fill"></div>
+        </div>
+        <span id="confidence-value" class="confidence-value">0%</span>
+      </div>
+    </div>
+
+    <div class="question-card" id="question-card">
+      <div class="thinking-indicator" id="thinking">
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+      </div>
+      <div id="question-content" style="display:none;">
+        <p id="question-text" class="question-text"></p>
+        <p id="question-flavor" class="question-flavor"></p>
+      </div>
+    </div>
+
+    <div class="answer-buttons" id="answer-buttons">
+      <button class="btn-answer btn-yes" data-answer="yes">
+        <span class="btn-icon">✓</span> Yes
+      </button>
+      <button class="btn-answer btn-probably" data-answer="probably">
+        <span class="btn-icon">👍</span> Probably
+      </button>
+      <button class="btn-answer btn-dunno" data-answer="dunno">
+        <span class="btn-icon">❓</span> Don't Know
+      </button>
+      <button class="btn-answer btn-probably-not" data-answer="probably_not">
+        <span class="btn-icon">👎</span> Probably Not
+      </button>
+      <button class="btn-answer btn-no" data-answer="no">
+        <span class="btn-icon">✗</span> No
+      </button>
+    </div>
+
+    <div class="give-up-section">
+      <p>Stumped already? 🏏</p>
+      <button class="btn-give-up" id="give-up-btn">I Give Up</button>
+    </div>
+  </div>
+
+  <!-- ===== Guess Screen ===== -->
+  <div id="guess-screen" class="screen">
+    <div class="guess-container">
+      <div class="crystal-ball guessing">
+        <div class="ball-glow"></div>
+        <span class="ball-emoji">🏏</span>
+      </div>
+      <h2>I think your player is…</h2>
+      <div class="player-card" id="player-card">
+        <div class="player-avatar" id="player-avatar"></div>
+        <h3 id="player-name"></h3>
+        <div class="player-details">
+          <span class="detail-chip team" id="player-team"></span>
+          <span class="detail-chip" id="player-role"></span>
+          <span class="detail-chip country" id="player-country"></span>
+        </div>
+        <div class="guess-confidence" id="guess-confidence">
+          AI Prediction Confidence: <span id="guess-confidence-val">95%</span>
+        </div>
+      </div>
+      <div class="guess-buttons">
+        <button id="correct-btn" class="btn-correct">🎉 Yes, Correct!</button>
+        <button id="wrong-btn" class="btn-wrong">❌ No, Wrong</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Result Screen ===== -->
+  <div id="result-screen" class="screen">
+    <div class="result-container">
+      <div class="result-emoji" id="result-emoji"></div>
+      <h2 id="result-title"></h2>
+      <p class="result-subtitle" id="result-subtitle"></p>
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-value" id="stat-questions">0</div>
+          <div class="stat-label">Questions</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value" id="stat-wins">0</div>
+          <div class="stat-label">Total Wins</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value" id="stat-streak">0</div>
+          <div class="stat-label">Best Streak</div>
+        </div>
+      </div>
+      <button class="btn-play-again" id="play-again-btn">Play Again 🏏</button>
+    </div>
+  </div>
+
+  <script src="players.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
